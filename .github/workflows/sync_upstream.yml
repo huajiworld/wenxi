@@ -1,1 +1,34 @@
-name: Sync upstream on: schedule: # 每周一、周四 UTC 03:00（北京时间 11:00） - cron: "0 3 * * 1,4" workflow_dispatch: permissions: contents: write concurrency: group: sync-upstream-main cancel-in-progress: false jobs: sync: name: Sync with upstream runs-on: ubuntu-latest steps: - name: Sync fork with upstream env: GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} run: | gh repo sync "$GITHUB_REPOSITORY" \ --branch main ::: **文件保存路径：** ```text .github/workflows/sync-upstream.yml 
+name: Sync upstream
+
+on:
+  schedule:
+    # 每周一 UTC 03:00（北京时间 11:00）
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out fork
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge upstream changes
+        run: |
+          git remote remove upstream 2>/dev/null || true
+          git remote add upstream https://github.com/z7786/wenxi.git
+          git fetch upstream main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-edit upstream/main
+          git push origin HEAD:main

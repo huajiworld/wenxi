@@ -20,8 +20,10 @@ jobs:
       - name: Check out fork
         uses: actions/checkout@v4
         with:
-          ref: main
-          fetch-depth: 0
+            ref: main
+            fetch-depth: 0
+            token: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+            persist-credentials: true
 
       - name: Merge upstream changes
         run: |
